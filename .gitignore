@@ -1,0 +1,24 @@
+# 環境變數檔案
+.env
+
+# 依賴套件
+node_modules/
+
+# 日誌檔案
+*.log
+
+# 本地資料檔案
+last.json
+
+# 系統檔案
+.DS_Store
+Thumbs.db
+
+# IDE 檔案
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 測試覆蓋率報告
+coverage/

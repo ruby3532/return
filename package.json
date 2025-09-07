@@ -1,0 +1,27 @@
+{
+  "name": "paya-call-crawler",
+  "version": "1.0.0",
+  "description": "寶雅退貨進倉單監控爬蟲",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node test.js",
+    "simple-test": "node simple-test.js",
+    "manual-test": "node manual-test.js",
+    "schedule": "node scheduler.js",
+    "install-browser": "npx playwright install chromium"
+  },
+  "keywords": ["crawler", "paya", "slack", "notification"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.40.0",
+    "node-fetch": "^3.3.2",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  }
+}
