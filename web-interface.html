@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寶雅退貨單轉換工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.loading {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+        }
+
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .preview-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .preview-table th,
+        .preview-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .preview-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .preview-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .download-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .download-btn.excel {
+            background: linear-gradient(135deg, #1e88e5 0%, #1976d2 100%);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 寶雅退貨單轉換工具</h1>
+            <p>自動化轉換寶雅退貨單為 Urmart 退貨單據</p>
+        </div>
+
+        <div class="form-section">
+            <div class="input-group">
+                <label for="payaReceiptNumber">寶雅退貨單號</label>
+                <input type="text" id="payaReceiptNumber" placeholder="請輸入寶雅退貨單號" />
+            </div>
+
+            <button class="btn" id="convertBtn" onclick="convertReceipt()">
+                🔄 轉換為 Urmart 退貨單據
+            </button>
+
+            <div class="status" id="status"></div>
+
+            <div class="preview-section" id="previewSection">
+                <h3>📋 轉換結果預覽</h3>
+                <table class="preview-table" id="previewTable">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>商品名稱</th>
+                            <th>數量</th>
+                            <th>單價</th>
+                            <th>小計</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewTableBody">
+                    </tbody>
+                </table>
+
+                <div class="download-buttons">
+                    <button class="download-btn excel" onclick="downloadExcel()">
+                        📊 下載 Excel 檔案
+                    </button>
+                    <button class="download-btn" onclick="downloadCSV()">
+                        📄 下載 CSV 檔案
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 寶雅退貨單轉換工具 | 自動化處理，提升工作效率</p>
+        </div>
+    </div>
+
+    <script>
+        let convertedData = null;
+
+        async function convertReceipt() {
+            const receiptNumber = document.getElementById('payaReceiptNumber').value.trim();
+            
+            if (!receiptNumber) {
+                showStatus('請輸入寶雅退貨單號', 'error');
+                return;
+            }
+
+            showStatus('正在處理中，請稍候...', 'loading');
+            document.getElementById('convertBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/convert', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ receiptNumber })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    convertedData = result.data;
+                    showPreview(result.data);
+                    showStatus('轉換成功！', 'success');
+                } else {
+                    showStatus(`轉換失敗：${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('轉換錯誤:', error);
+                showStatus(`轉換失敗：${error.message}`, 'error');
+            } finally {
+                document.getElementById('convertBtn').disabled = false;
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function showPreview(data) {
+            const previewSection = document.getElementById('previewSection');
+            const tableBody = document.getElementById('previewTableBody');
+            
+            tableBody.innerHTML = '';
+            
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.sku}</td>
+                    <td>${item.productName}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${item.unitPrice}</td>
+                    <td>$${item.subtotal}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            previewSection.style.display = 'block';
+        }
+
+        function downloadExcel() {
+            if (!convertedData) return;
+            
+            fetch('/api/download/excel', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ data: convertedData })
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'urmart_return_receipt.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                console.error('下載錯誤:', error);
+                showStatus('下載失敗', 'error');
+            });
+        }
+
+        function downloadCSV() {
+            if (!convertedData) return;
+            
+            fetch('/api/download/csv', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ data: convertedData })
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'urmart_return_receipt.csv';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                console.error('下載錯誤:', error);
+                showStatus('下載失敗', 'error');
+            });
+        }
+
+        // 按 Enter 鍵觸發轉換
+        document.getElementById('payaReceiptNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convertReceipt();
+            }
+        });
+    </script>
+</body>
+</html>
