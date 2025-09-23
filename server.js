@@ -24,7 +24,10 @@ let browser = null;
 
 // 初始化瀏覽器
 async function initBrowser() {
-  if (!browser) {
+  if (!browser || !browser.isConnected()) {
+    if (browser) {
+      await browser.close();
+    }
     browser = await chromium.launch({ 
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox']
@@ -228,6 +231,16 @@ app.post('/api/convert', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: '請提供寶雅退貨單號'
+      });
+    }
+    
+    // 檢查環境變數
+    if (!process.env.WMS_USER || !process.env.WMS_PASS || 
+        process.env.WMS_USER === 'your-username' || 
+        process.env.WMS_PASS === 'your-password') {
+      return res.status(500).json({
+        success: false,
+        error: '請先設定 WMS 登入資訊。請編輯 .env 檔案，填入正確的 WMS_USER 和 WMS_PASS。'
       });
     }
     

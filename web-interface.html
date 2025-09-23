@@ -310,9 +310,14 @@
 
         function showStatus(message, type) {
             const status = document.getElementById('status');
-            status.textContent = message;
+            status.innerHTML = message;
             status.className = `status ${type}`;
             status.style.display = 'block';
+            
+            // 如果是錯誤訊息，顯示設定指南連結
+            if (type === 'error' && message.includes('WMS 登入資訊')) {
+                status.innerHTML += '<br><br>📋 <a href="SETUP-GUIDE.md" target="_blank" style="color: #1976d2; text-decoration: underline;">查看設定指南</a>';
+            }
         }
 
         function showPreview(data) {
